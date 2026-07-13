@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>โปรแกรมประเมินจำนวนสัตว์น้ำและสารเคมี (All-in-One)</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        /* 1. สีพื้นหลังโทนสีเขียวสดอ่อนๆ (Fresh Light Green) */
+        body { 
+            background: linear-gradient(135deg, #dcedc8 0%, #aed581 100%); 
+            min-height: 100vh; 
+            padding: 40px 15px; 
+            font-family: 'Tahoma', sans-serif; 
+        }
+        
+        .container { max-width: 1100px; }
+        
+        /* 2. การเน้นชื่อโปรแกรม */
+        .header-title { 
+            color: #1b5e20; 
+            font-size: 3.2rem; 
+            font-weight: 900; 
+            text-shadow: 2px 2px 5px rgba(255,255,255,1); 
+            margin-bottom: 5px;
+            line-height: 1.3;
+        }
+        .header-subtitle {
+            color: #e65100;
+            font-size: 2rem;
+            font-weight: 900;
+            text-shadow: 2px 2px 4px rgba(255,255,255,0.9);
+            margin-bottom: 15px;
+        }
+        .header-author {
+            color: #bf360c; 
+            font-size: 1.6rem;
+            font-weight: bold;
+            margin-bottom: 25px;
+            text-shadow: 1px 1px 3px rgba(255,255,255,0.9);
+        }
+
+        /* ป้าย Counter */
+        .counter-badge {
+            background-color: #ffca28;
+            color: #3e2723;
+            font-size: 1.4rem;
+            font-weight: bold;
+            padding: 10px 30px;
+            border-radius: 30px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            display: inline-block;
+            margin-bottom: 35px;
+        }
+
+        .card { 
+            border-radius: 12px; 
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15); 
+            border: none; 
+            margin-bottom: 25px; 
+            background-color: #fcfcfc;
+        }
+        
+        .card-header { 
+            background: #2e7d32; 
+            color: #ffffff; 
+            font-weight: bold; 
+            font-size: 1.6rem; 
+            padding: 15px 20px;
+            border-radius: 12px 12px 0 0 !important;
+        }
+
+        /* ป้องกันข้อความตกบรรทัด */
+        label { 
+            font-weight: bold; 
+            color: #263238; 
+            font-size: 1.3rem; 
+            margin-bottom: 12px; 
+            white-space: nowrap; 
+        }
+        
+        /* 3. สีพื้นช่องกรอก เป็นสีครีมอ่อนๆ */
+        .form-control, .form-select { 
+            background-color: #fdf8e4 !important; 
+            border: 2px solid #81c784; 
+            border-radius: 8px; 
+            padding: 12px; 
+            text-align: center; 
+            font-size: 1.5rem; 
+            font-weight: 700;
+            color: #111;
+        }
+        .form-control:focus, .form-select:focus { 
+            border-color: #388e3c; 
+            box-shadow: 0 0 0 0.25rem rgba(56, 142, 60, 0.25); 
+        }
+
+        .text-danger-custom { color: #d32f2f !important; }
+        .text-primary-custom { color: #1976d2 !important; }
+        .text-success-custom { color: #2e7d32 !important; }
+
+        /* สไตล์ปุ่ม */
+        .btn-custom {
+            padding: 15px; 
+            font-weight: 900; 
+            font-size: 1.6rem; 
+            border: none; 
+            border-radius: 10px; 
+            transition: 0.3s; 
+            width: 100%;
+            color: white;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        .btn-calc { background: #ef6c00; }
+        .btn-calc:hover { background: #e65100; transform: translateY(-2px); color: white; }
+        
+        .btn-reset { background: #e53935; }
+        .btn-reset:hover { background: #c62828; transform: translateY(-2px); color: white; }
+
+        .btn-exit { background: #546e7a; }
+        .btn-exit:hover { background: #37474f; transform: translateY(-2px); color: white; }
+
+        /* สีช่องแสดงผลลัพธ์ */
+        .result-box {
+            background-color: #fdf8e4 !important; 
+            border: 4px solid #2e7d32;
+            padding: 25px;
+            border-radius: 12px;
+            height: 100%;
+            text-align: center;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .result-box.chem-box { border-color: #ef6c00; }
+        .result-box.area-box { border-color: #0288d1; }
+        
+        .result-title { font-size: 1.5rem; color: #1b5e20; font-weight: bold; margin-bottom: 10px; }
+        .chem-box .result-title { color: #e65100; }
+        .area-box .result-title { color: #0288d1; }
+
+        .result-value { font-size: 3.5rem; font-weight: 900; color: #b71c1c; line-height: 1.2; }
+        .unit-text { font-size: 1.4rem; color: #455a64; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="text-center">
+        <!-- ชื่อโปรแกรม -->
+        <h1 class="header-title">โปรแกรมประเมินจำนวนสัตว์น้ำ</h1>
+        <div class="header-subtitle">(ที่ต้องปล่อยลงเลี้ยงในบ่อ) และประเมินปริมาณยาและสารเคมีที่ต้องใช้</div>
+        <p class="header-author">ออกแบบและพัฒนาโปรแกรมโดย รศ.ดร.เจษฎา อิสเหาะ</p>
+        
+        <!-- ระบบ Counter ออนไลน์ -->
+        <div class="counter-badge">
+            📊 จำนวนการเปิดใช้งาน: <span id="visitCounter" class="text-danger fs-3">...</span> ครั้ง
+        </div>
+    </div>
+
+    <!-- 1. เลือกรูปทรงบ่อ -->
+    <div class="card">
+        <div class="card-header">1. เลือกรูปทรงบ่อ (Pond Shape)</div>
+        <div class="card-body p-4">
+            <select id="pondShape" class="form-select w-100" onchange="toggleInputs()">
+                <option value="square">บ่อรูปสี่เหลี่ยม</option>
+                <option value="circle">บ่อรูปทรงกลม</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- 2. ข้อมูลขนาดบ่อ -->
+    <div class="card">
+        <div class="card-header">2. ข้อมูลขนาดบ่อ (Pond Dimensions)</div>
+        <div class="card-body p-4">
+            <div class="row g-4 text-center">
+                <!-- กว้าง -->
+                <div class="col-12 col-lg-6" id="dim_w">
+                    <label>ความกว้างปากบ่อ</label>
+                    <div class="input-group">
+                        <input type="number" id="p_width" class="form-control" value="20" min="0">
+                        <select id="u_width" class="form-select">
+                            <option value="1">เมตร</option><option value="0.01">เซนติเมตร</option><option value="0.0254">นิ้ว</option><option value="0.25">คืบ</option><option value="0.3048">ฟุต</option><option value="0.5">ศอก</option><option value="0.9144">หลา</option><option value="2">วา</option>
+                        </select>
+                    </div>
+                </div>
+                <!-- ยาว -->
+                <div class="col-12 col-lg-6" id="dim_l">
+                    <label>ความยาวปากบ่อ</label>
+                    <div class="input-group">
+                        <input type="number" id="p_length" class="form-control" value="20" min="0">
+                        <select id="u_length" class="form-select">
+                            <option value="1">เมตร</option><option value="0.01">เซนติเมตร</option><option value="0.0254">นิ้ว</option><option value="0.25">คืบ</option><option value="0.3048">ฟุต</option><option value="0.5">ศอก</option><option value="0.9144">หลา</option><option value="2">วา</option>
+                        </select>
+                    </div>
+                </div>
+                <!-- เส้นผ่านศูนย์กลาง (ซ่อนไว้ตอนเริ่ม) -->
+                <div class="col-12" id="dim_d" style="display:none;">
+                    <label>เส้นผ่านศูนย์กลางปากบ่อ</label>
+                    <div class="input-group">
+                        <input type="number" id="p_dia" class="form-control" value="20" min="0">
+                        <select id="u_dia" class="form-select">
+                            <option value="1">เมตร</option><option value="0.01">เซนติเมตร</option><option value="0.0254">นิ้ว</option><option value="0.25">คืบ</option><option value="0.3048">ฟุต</option><option value="0.5">ศอก</option><option value="0.9144">หลา</option><option value="2">วา</option>
+                        </select>
+                    </div>
+                </div>
+                <!-- ลึกทั้งหมด -->
+                <div class="col-12 col-lg-6">
+                    <label class="text-danger-custom">ความลึกบ่อทั้งหมด</label>
+                    <div class="input-group">
+                        <input type="number" id="p_depth_total" class="form-control" value="2" min="0" step="0.1">
+                        <select id="u_depth_total" class="form-select">
+                            <option value="1">เมตร</option><option value="0.01">เซนติเมตร</option><option value="0.0254">นิ้ว</option><option value="0.25">คืบ</option><option value="0.3048">ฟุต</option><option value="0.5">ศอก</option><option value="0.9144">หลา</option><option value="2">วา</option>
+                        </select>
+                    </div>
+                </div>
+                <!-- ลึกน้ำ -->
+                <div class="col-12 col-lg-6">
+                    <label class="text-primary-custom">ความลึกของน้ำจริง</label>
+                    <div class="input-group">
+                        <input type="number" id="p_depth_water" class="form-control" value="1.5" min="0" step="0.1">
+                        <select id="u_depth_water" class="form-select">
+                            <option value="1">เมตร</option><option value="0.01">เซนติเมตร</option><option value="0.0254">นิ้ว</option><option value="0.25">คืบ</option><option value="0.3048">ฟุต</option><option value="0.5">ศอก</option><option value="0.9144">หลา</option><option value="2">วา</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. ข้อมูลความชัน -->
+    <div class="card">
+        <div class="card-header">3. สัดส่วนความชันตลิ่ง (Slope Ratio)</div>
+        <div class="card-body p-4">
+            <div class="row g-4 align-items-center text-center">
+                <div class="col-12 col-md-5">
+                    <label>สัดส่วน Slope แนวดิ่ง (V)</label>
+                    <input type="number" id="s_vertical" class="form-control" value="1" min="0.1" step="0.1">
+                </div>
+                <div class="col-md-2 d-none d-md-block">
+                    <span style="font-size: 3.5rem; font-weight: bold; color: #78909c;">:</span>
+                </div>
+                <div class="col-12 col-md-5">
+                    <label>สัดส่วน Slope แนวนอน (H)</label>
+                    <input type="number" id="s_horizontal" class="form-control" value="0" min="0" step="0.1">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. อัตราการปล่อย -->
+    <div class="card">
+        <div class="card-header">4. อัตราการปล่อยสัตว์น้ำ (Stocking Rate)</div>
+        <div class="card-body p-4">
+            <label>ระบุจำนวนที่ต้องการปล่อย (ต่อหน่วย)</label>
+            <div class="input-group">
+                <input type="number" id="stock_rate" class="form-control" value="100" min="0">
+                <select id="stock_unit" class="form-select">
+                    <optgroup label="ปล่อยต่อพื้นที่ผิวน้ำ (Area)">
+                        <option value="area_1">ตัว / ตารางเมตร</option>
+                        <option value="area_4">ตัว / ตารางวา</option>
+                        <option value="area_0.0001">ตัว / ตารางเซนติเมตร</option>
+                        <option value="area_0.00064516">ตัว / ตารางนิ้ว</option>
+                        <option value="area_0.0625">ตัว / ตารางคืบ</option>
+                        <option value="area_0.092903">ตัว / ตารางฟุต</option>
+                        <option value="area_0.25">ตัว / ตารางศอก</option>
+                        <option value="area_0.836127">ตัว / ตารางหลา</option>
+                    </optgroup>
+                    <optgroup label="ปล่อยต่อปริมาตรน้ำ (Volume)">
+                        <option value="vol_1">ตัว / ลูกบาศก์เมตร</option>
+                        <option value="vol_8">ตัว / ลูกบาศก์วา</option>
+                    </optgroup>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. ข้อมูลสารเคมี (ใหม่) -->
+    <div class="card">
+        <div class="card-header">5. ข้อมูลตัวยาและสารเคมี (Chemical Dosage)</div>
+        <div class="card-body p-4">
+            <div class="row g-4 text-center">
+                <div class="col-12 col-lg-4">
+                    <label>ความเข้มข้นยาหน้าซอง (%)</label>
+                    <input type="number" id="c_active" class="form-control text-success-custom" value="100" min="1" max="100">
+                </div>
+                <div class="col-12 col-lg-4">
+                    <label>ความเข้มข้นที่ต้องการใช้</label>
+                    <input type="number" id="c_target" class="form-control text-primary-custom" value="25" min="0">
+                </div>
+                <div class="col-12 col-lg-4">
+                    <label>หน่วยความเข้มข้น (Unit)</label>
+                    <select id="c_unit" class="form-select text-primary-custom">
+                        <option value="ppm">ppm (มิลลิกรัม/ลิตร)</option>
+                        <option value="percent">% (เปอร์เซ็นต์)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ปุ่ม Action -->
+    <div class="row g-4 mb-4">
+        <div class="col-12 col-md-4">
+            <button class="btn-custom btn-calc" onclick="calculateAll()">⚙️ ประมวลผล</button>
+        </div>
+        <div class="col-12 col-md-4">
+            <button class="btn-custom btn-reset" onclick="location.reload()">🗑 ล้างข้อมูล</button>
+        </div>
+        <div class="col-12 col-md-4">
+            <button class="btn-custom btn-exit" onclick="exitProgram()">🚪 ออกจากโปรแกรม</button>
+        </div>
+    </div>
+
+    <!-- 6. ผลลัพธ์รวม -->
+    <div class="card" id="resultCard" style="display: none; border: 4px solid #2e7d32;">
+        <div class="card-header" style="background: #2e7d32; text-align: center; font-size: 1.8rem;">
+            📊 สรุปผลการประมวลผล (Calculation Results)
+        </div>
+        <div class="card-body p-4">
+            <div class="row g-4">
+                
+                <!-- พื้นที่ผิวน้ำ -->
+                <div class="col-md-6">
+                    <div class="result-box area-box">
+                        <div class="result-title">🔲 พื้นที่ผิวน้ำ (Surface Area)</div>
+                        <div><span class="result-value" id="res_area">0.00</span></div>
+                        <div class="unit-text">ตารางเมตร</div>
+                    </div>
+                </div>
+
+                <!-- ปริมาตรน้ำ -->
+                <div class="col-md-6">
+                    <div class="result-box area-box">
+                        <div class="result-title">💧 ปริมาตรน้ำสุทธิ (Water Volume)</div>
+                        <div><span class="result-value" id="res_volume">0.00</span></div>
+                        <div class="unit-text">ลูกบาศก์เมตร (ตัน)</div>
+                    </div>
+                </div>
+
+                <!-- จำนวนสัตว์น้ำ -->
+                <div class="col-md-6">
+                    <div class="result-box">
+                        <div class="result-title">🐟 จำนวนสัตว์น้ำที่ต้องปล่อยลงเลี้ยง</div>
+                        <div><span class="result-value" id="res_stock">0</span></div>
+                        <div class="unit-text">ตัว</div>
+                    </div>
+                </div>
+
+                <!-- ปริมาณยาและสารเคมี -->
+                <div class="col-md-6">
+                    <div class="result-box chem-box">
+                        <div class="result-title">⚖️ ปริมาณยา/สารเคมีที่ต้องใช้จริง</div>
+                        <div><span class="result-value" id="res_chemical">0.00</span></div>
+                        <div class="unit-text" id="res_chem_unit">กิโลกรัม / ลิตร</div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- ระบบ Counter ออนไลน์ (Global Counter) ---
+    window.onload = function() {
+        const baseCount = 101; 
+        fetch('https://api.counterapi.dev/v1/rmutsb_aqua_jessada/combined_stock_chem_app/up')
+            .then(response => response.json())
+            .then(data => {
+                let currentCount = baseCount + data.count;
+                document.getElementById('visitCounter').innerText = currentCount;
+            })
+            .catch(error => {
+                let fallbackCount = localStorage.getItem('fb_combined_app') || baseCount;
+                fallbackCount = parseInt(fallbackCount) + 1;
+                localStorage.setItem('fb_combined_app', fallbackCount);
+                document.getElementById('visitCounter').innerText = fallbackCount;
+            });
+    };
+
+    function exitProgram() {
+        if(confirm("คุณต้องการออกจากโปรแกรมใช่หรือไม่?")) {
+            window.close();
+            window.location.href = "about:blank";
+        }
+    }
+
+    // --- สลับรูปทรงบ่อ ---
+    function toggleInputs() {
+        let shape = document.getElementById('pondShape').value;
+        document.getElementById('dim_w').style.display = shape === 'square' ? 'block' : 'none';
+        document.getElementById('dim_l').style.display = shape === 'square' ? 'block' : 'none';
+        document.getElementById('dim_d').style.display = shape === 'circle' ? 'block' : 'none';
+    }
+
+    // --- ระบบคำนวณหลัก ---
+    function calculateAll() {
+        let shape = document.getElementById('pondShape').value;
+        
+        let D_total = parseFloat(document.getElementById('p_depth_total').value) * parseFloat(document.getElementById('u_depth_total').value);
+        let D_water = parseFloat(document.getElementById('p_depth_water').value) * parseFloat(document.getElementById('u_depth_water').value);
+        
+        let Sv = parseFloat(document.getElementById('s_vertical').value) || 1;
+        let Sh = parseFloat(document.getElementById('s_horizontal').value) || 0;
+        
+        // ข้อมูลการปล่อย
+        let rate = parseFloat(document.getElementById('stock_rate').value) || 0;
+        let unit_setting = document.getElementById('stock_unit').value;
+        
+        // ข้อมูลสารเคมี
+        let activePct = parseFloat(document.getElementById('c_active').value) || 100;
+        let targetDose = parseFloat(document.getElementById('c_target').value) || 0;
+        let chemUnit = document.getElementById('c_unit').value;
+        
+        if (Sv === 0) { alert("สัดส่วนแนวดิ่งห้ามเป็น 0 ครับ"); return; }
+        if (D_water > D_total) { alert("ความลึกของน้ำ ห้ามมากกว่าความลึกของบ่อครับ"); return; }
+
+        let slope = Sh / Sv;
+        let vol_m3 = 0, area_m2 = 0;
+
+        // --- 1. คำนวณพื้นที่ผิวน้ำ และปริมาตรน้ำ ---
+        if (shape === 'square') {
+            let W_top = parseFloat(document.getElementById('p_width').value) * parseFloat(document.getElementById('u_width').value);
+            let L_top = parseFloat(document.getElementById('p_length').value) * parseFloat(document.getElementById('u_length').value);
+            
+            let W_bot = W_top - (2 * D_total * slope);
+            let L_bot = L_top - (2 * D_total * slope);
+            if(W_bot < 0) W_bot = 0;
+            if(L_bot < 0) L_bot = 0;
+
+            let W_water = W_bot + (2 * D_water * slope);
+            let L_water = L_bot + (2 * D_water * slope);
+
+            vol_m3 = (D_water / 6) * ((W_water*L_water) + (W_bot*L_bot) + 4*((W_water+W_bot)/2 * (L_water+L_bot)/2));
+            area_m2 = W_water * L_water;
+        } else {
+            let Dia_top = parseFloat(document.getElementById('p_dia').value) * parseFloat(document.getElementById('u_dia').value);
+            let R_top = Dia_top / 2;
+            
+            let R_bot = R_top - (D_total * slope);
+            if(R_bot < 0) R_bot = 0;
+            
+            let R_water = R_bot + (D_water * slope);
+
+            vol_m3 = (1/3) * Math.PI * D_water * (Math.pow(R_bot, 2) + (R_bot * R_water) + Math.pow(R_water, 2));
+            area_m2 = Math.PI * Math.pow(R_water, 2);
+        }
+
+        // --- 2. คำนวณจำนวนสัตว์น้ำ ---
+        let parts = unit_setting.split('_');
+        let type = parts[0]; 
+        let conversion_factor_to_m = parseFloat(parts[1]); 
+
+        let total_stock = 0;
+        if (type === 'area') {
+            let area_target = area_m2 / conversion_factor_to_m;
+            total_stock = area_target * rate;
+        } else {
+            let vol_target = vol_m3 / conversion_factor_to_m;
+            total_stock = vol_target * rate;
+        }
+
+        // --- 3. คำนวณสารเคมี ---
+        let targetPPM = targetDose;
+        if (chemUnit === "percent") {
+            targetPPM = targetDose * 10000;
+        }
+        
+        let pureChemGrams = vol_m3 * targetPPM; 
+        let productGrams = pureChemGrams / (activePct / 100);
+
+        let displayChem = productGrams;
+        let displayChemUnit = "กรัม (g) / มล.";
+        if (productGrams >= 1000) {
+            displayChem = productGrams / 1000;
+            displayChemUnit = "กิโลกรัม (kg) / ลิตร";
+        }
+
+        // --- แสดงผล ---
+        document.getElementById('res_area').innerText = area_m2.toLocaleString('th-TH', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        document.getElementById('res_volume').innerText = vol_m3.toLocaleString('th-TH', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        document.getElementById('res_stock').innerText = Math.floor(total_stock).toLocaleString('th-TH');
+        
+        document.getElementById('res_chemical').innerText = displayChem.toLocaleString('th-TH', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        document.getElementById('res_chem_unit').innerText = displayChemUnit;
+
+        // เลื่อนจอไปที่ผลลัพธ์
+        document.getElementById('resultCard').style.display = 'block';
+        window.scrollTo({ top: document.getElementById('resultCard').offsetTop - 20, behavior: 'smooth' });
+    }
+</script>
+</body>
+</html>
